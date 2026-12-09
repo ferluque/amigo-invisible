@@ -211,13 +211,6 @@
       line-height: 1.5;
     }
 
-    .demo-links {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-top: 20px;
-    }
-
     /* Admin */
     .admin-section {
       margin-top: 22px;
@@ -376,12 +369,12 @@
     let activeParticipantId = getQueryId();
     let isFlipped = false;
     let adminUnlocked = false;
-    let showTargets = false; // Oculto por defecto para proteger el secreto del organizador
-    let viewMode = activeParticipantId ? "card" : "home"; // "home" | "card" | "admin-pin" | "admin-panel"
+    let showTargetsInAdmin = false;
+    let viewMode = activeParticipantId ? "card" : "home";
 
     function loadState() {
       try {
-        const saved = localStorage.getItem("amigo_invisible_v4");
+        const saved = localStorage.getItem("amigo_invisible_v5");
         if (saved) return JSON.parse(saved);
       } catch (e) {}
       return JSON.parse(JSON.stringify(INITIAL_STATE));
@@ -389,7 +382,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem("amigo_invisible_v4", JSON.stringify(state));
+        localStorage.setItem("amigo_invisible_v5", JSON.stringify(state));
       } catch (e) {}
     }
 
@@ -461,7 +454,40 @@
     }
 
     function openAdmin() {
-      viewMode = adminUnlocked ? "admin-panel" : "admin-pin";
+      if (adminUnlocked) {
+        viewMode = "admin-panel";
+      } else {
+        showTargetsInAdmin = false;
+        viewMode = "admin-pin";
+      }
+      render();
+    }
+
+    function checkAdminPin(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById("adminPinInput");
+      const err = document.getElementById("pinError");
+      if (input.value.trim() === state.adminPin) {
+        adminUnlocked = true;
+        showTargetsInAdmin = false;
+        viewMode = "admin-panel";
+        render();
+      } else {
+        err.textContent = "PIN incorrecto. Inténtalo de nuevo.";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      showTargetsInAdmin = false;
+      viewMode = activeParticipantId ? "card" : "home";
+      render();
+    }
+
+    function toggleShowTargets() {
+      showTargetsInAdmin = !showTargetsInAdmin;
       render();
     }
 
@@ -685,7 +711,7 @@
         app.innerHTML = `
           <div class="panel pin-box">
             <h2>Acceso Organizador</h2>
-            <p>Introduce el PIN maestro</p>
+            <p>Introduce el PIN maestro para gestionar el sorteo</p>
             <form onsubmit="checkAdminPin(event)">
               <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autofocus />
               <div id="pinError" class="error-msg"></div>
@@ -702,7 +728,6 @@
         return;
       }
 
-      // 3. Vista Panel de Administración
       if (viewMode === "admin-panel") {
         const rows = state.participants.map((p, i) => {
           const options = state.participants
@@ -710,7 +735,7 @@
             .map(candidate => `<option value="${candidate.id}" ${candidate.id === p.targetId ? "selected" : ""}>${escapeHtml(candidate.name)}</option>`)
             .join("");
 
-          const targetCell = showTargets
+          const targetCell = showTargetsInAdmin
             ? `<td>
                 <select onchange="updateTarget(${i}, this.value)">
                   <option value="">-- Elegir --</option>
@@ -732,6 +757,8 @@
             </tr>`;
         }).join("");
 
+        const targetHeader = showTargetsInAdmin ? `<th>Regala a</th>` : "";
+
         app.innerHTML = `
           <div class="panel">
             <h2>Panel del Organizador</h2>
@@ -740,8 +767,8 @@
             <div class="toolbar">
               <button class="btn btn-primary btn-sm" onclick="addParticipant()">+ Añadir persona</button>
               <button class="btn btn-sm" onclick="runRandomDraw()">🎲 Sorteo aleatorio</button>
-              <button class="btn btn-sm" onclick="toggleShowTargets()">${showTargets ? "🙈 Ocultar asignaciones" : "👁️ Mostrar asignaciones"}</button>
               <button class="btn btn-sm" onclick="regenerateAllTokens()">🔄 Regenerar IDs</button>
+              <button class="btn btn-sm" onclick="toggleShowTargets()">${showTargetsInAdmin ? "🙈 Ocultar asignaciones" : "👁️ Mostrar asignaciones"}</button>
               <button class="btn btn-sm btn-success" onclick="copyAllInvites()">📋 Copiar todos los links</button>
               <button class="btn btn-sm" onclick="downloadConfiguredHtml()">⬇️ Descargar HTML listo</button>
             </div>
@@ -751,7 +778,7 @@
                 <thead>
                   <tr>
                     <th>Quién regala</th>
-                    ${showTargets ? "<th>Regala a</th>" : ""}
+                    ${targetHeader}
                     <th>Token secreto</th>
                     <th>Acciones</th>
                   </tr>
@@ -774,23 +801,14 @@
         return;
       }
 
-      // 4. Vista Raíz (sin ?id=)
-      const buttons = state.participants.map(p => `
-        <button class="btn" style="justify-content:center;" onclick="openParticipant('${p.id}')">
-          🎟️ ${escapeHtml(p.name)}
-        </button>
-      `).join("");
-
+      // Vista Raíz (sin ?id=): privada, sin listar participantes
       app.innerHTML = `
-        <div class="panel" style="max-width:500px; text-align:center;">
-          <h1>🎁 Sorteo del Amigo Invisible</h1>
+        <div class="panel" style="max-width:440px; text-align:center;">
+          <div class="icon-circle" style="margin: 0 auto 16px;">🔒</div>
+          <h1>Acceso Privado</h1>
           <p style="margin-top:8px;">
-            Cada participante debe abrir su enlace personal con token único (<code>?id=xxxxxxxx</code>) para ver exclusivamente su tarjeta.
+            Esta página funciona mediante enlaces personales únicos. Abre directamente el enlace que te ha enviado el organizador para descubrir tu tarjeta.
           </p>
-          <div class="admin-section">
-            <p style="font-size:0.85rem; margin-bottom:10px;">Vista rápida de tarjetas configuradas:</p>
-            <div class="demo-links">${buttons}</div>
-          </div>
         </div>`;
     }
 
