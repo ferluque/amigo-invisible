@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Invisible</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --gold: #f59e0b;
+      --success: #10b981;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 1.4rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 24px 0;
+    }
+
+    /* Tarjeta protagonista */
+    .card-wrapper {
+      width: 100%;
+      max-width: 380px;
+      min-height: 440px;
+      background: linear-gradient(145deg, #1e293b, #151e2e);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .card-wrapper.flipping {
+      transform: scaleX(0.04);
+      opacity: 0.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(225, 29, 72, 0.15);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+
+    .badge-revealed {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .icon-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 18px 0;
+    }
+
+    .participant-name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .target-name {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: -0.03em;
+      margin: 10px 0 14px;
+      text-shadow: 0 4px 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      max-width: 290px;
+    }
+
+    /* Vista raíz / Acceso privado */
+    .panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h1, .panel h2 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .demo-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Admin */
+    .admin-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    input[type="text"], input[type="password"], select {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    code.token {
+      background: #0f172a;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #38bdf8;
+      font-size: 0.82rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pin-box {
+      max-width: 360px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pin-input {
+      font-size: 1.5rem !important;
+      text-align: center;
+      letter-spacing: 0.35em;
+      margin: 16px 0;
+    }
+
+    .error-msg {
+      color: #fb7185;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>🎁</span> Amigo Invisible</div>
+    <div id="headerActions">
+      <button class="btn btn-sm" onclick="openAdmin()">🔒 Modo Admin</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>Cada enlace es personal e intransferible</footer>
+  <div id="toast" class="toast">Copiado al portapapeles</div>
+
+  <script>
+    // =========================================================================
+    // DATOS CONFIGURADOS (Se actualizan al exportar desde el Modo Admin)
+    // =========================================================================
+    const INITIAL_STATE = {
+      adminPin: "1506",
+      participants: [
+        { id: "a7k9m2x4", name: "Loli", targetId: "f2w7k5n3" },
+        { id: "b4n8q5w1", name: "Paco", targetId: "k5p2f7w6" },
+        { id: "c9t3z6v2", name: "Manuel Padre", targetId: "p7v9h2j4" },
+        { id: "d5j2h8f7", name: "Mari Carmen Sobrina", targetId: "y4k6n2v8" },
+        { id: "e8r4p1m9", name: "Jose", targetId: "s9w4x7p2" },
+        { id: "f2w7k5n3", name: "Rodrigo", targetId: "z7m2p5b9" },
+        { id: "g6x9b4t8", name: "Manuel Hijo", targetId: "j9m4c8r2" },
+        { id: "h3z5v1q7", name: "Inma", targetId: "w5h3j6k2" },
+        { id: "j9m4c8r2", name: "Fernando Padre", targetId: "r6t8m3n9" },
+        { id: "k5p2f7w6", name: "Mari Carmen Tita", targetId: "a3q8w4f6" },
+        { id: "m8n6t3x9", name: "Maria", targetId: "b4n8q5w1" },
+        { id: "n4q1z8b5", name: "Fernando Hijo", targetId: "c9t3z6v2" },
+        { id: "p7v9h2j4", name: "Lucia", targetId: "t3b7z5c8" },
+        { id: "q2r5k8f1", name: "Luis", targetId: "e8r4p1m9" },
+        { id: "r6t8m3n9", name: "Rafi", targetId: "h3z5v1q7" },
+        { id: "s9w4x7p2", name: "Rafa", targetId: "n4q1z8b5" },
+        { id: "t3b7z5c8", name: "Rocio", targetId: "g6x9b4t8" },
+        { id: "v8f1q9h4", name: "Javi", targetId: "x1c9r4t7" },
+        { id: "w5h3j6k2", name: "Maria del Mar", targetId: "m8n6t3x9" },
+        { id: "x1c9r4t7", name: "Migue Padre", targetId: "a7k9m2x4" },
+        { id: "y4k6n2v8", name: "Migue Hijo", targetId: "q2r5k8f1" },
+        { id: "z7m2p5b9", name: "Sara", targetId: "v8f1q9h4" },
+        { id: "a3q8w4f6", name: "Ivan", targetId: "d5j2h8f7" }
+      ]
+    };
+
+    // Estado en memoria con respaldo seguro en localStorage
+    let state = loadState();
+    let activeParticipantId = getQueryId();
+    let isFlipped = false;
+    let adminUnlocked = false;
+    let showTargets = false; // Oculto por defecto para proteger el secreto del organizador
+    let viewMode = activeParticipantId ? "card" : "home"; // "home" | "card" | "admin-pin" | "admin-panel"
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("amigo_invisible_v4");
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("amigo_invisible_v4", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getQueryId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("id") || params.get("p") || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function generateToken(length = 8) {
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+      const array = new Uint32Array(length);
+      window.crypto.getRandomValues(array);
+      let token = "";
+      for (let i = 0; i < length; i++) {
+        token += chars[array[i] % chars.length];
+      }
+      return token;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function getBaseUrl() {
+      return window.location.href.split("?")[0].split("#")[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y VISTAS
+    // =========================================================================
+    function openParticipant(id) {
+      activeParticipantId = id;
+      isFlipped = false;
+      viewMode = "card";
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("id", id);
+        window.history.replaceState({}, "", url);
+      } catch (e) {}
+      render();
+    }
+
+    function goHome() {
+      activeParticipantId = "";
+      isFlipped = false;
+      viewMode = "home";
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("id");
+        url.searchParams.delete("p");
+        window.history.replaceState({}, "", url);
+      } catch (e) {}
+      render();
+    }
+
+    function openAdmin() {
+      viewMode = adminUnlocked ? "admin-panel" : "admin-pin";
+      render();
+    }
+
+    function checkAdminPin(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById("adminPinInput");
+      const err = document.getElementById("pinError");
+      if (input.value.trim() === state.adminPin) {
+        adminUnlocked = true;
+        viewMode = "admin-panel";
+        render();
+      } else {
+        err.textContent = "PIN incorrecto. Inténtalo de nuevo.";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      showTargets = false;
+      viewMode = activeParticipantId ? "card" : "home";
+      render();
+    }
+
+    function toggleShowTargets() {
+      showTargets = !showTargets;
+      render();
+    }
+
+    function toggleCardFlip() {
+      const card = document.getElementById("revealCard");
+      if (!card) return;
+      card.classList.add("flipping");
+      setTimeout(() => {
+        isFlipped = !isFlipped;
+        render();
+      }, 180);
+    }
+
+    // =========================================================================
+    // ACCIONES DEL ADMINISTRADOR
+    // =========================================================================
+    function updateName(index, value) {
+      state.participants[index].name = value.trim() || `Persona ${index + 1}`;
+      saveState();
+    }
+
+    function updateTarget(index, targetId) {
+      state.participants[index].targetId = targetId;
+      saveState();
+    }
+
+    function addParticipant() {
+      const newId = generateToken(8);
+      state.participants.push({
+        id: newId,
+        name: `Participante ${state.participants.length + 1}`,
+        targetId: state.participants[0] ? state.participants[0].id : ""
+      });
+      saveState();
+      render();
+    }
+
+    function removeParticipant(index) {
+      if (state.participants.length <= 2) {
+        showToast("Mínimo 2 participantes");
+        return;
+      }
+      const removedId = state.participants[index].id;
+      state.participants.splice(index, 1);
+      state.participants.forEach(p => {
+        if (p.targetId === removedId) p.targetId = "";
+      });
+      saveState();
+      render();
+    }
+
+    function runRandomDraw() {
+      const list = state.participants;
+      if (list.length < 2) return;
+      const ids = list.map(p => p.id);
+      let shuffled = [];
+      let valid = false;
+      let attempts = 0;
+
+      while (!valid && attempts < 200) {
+        attempts++;
+        shuffled = [...ids];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        valid = ids.every((id, idx) => id !== shuffled[idx]);
+      }
+
+      list.forEach((p, idx) => {
+        p.targetId = shuffled[idx];
+      });
+      saveState();
+      render();
+      showToast("Sorteo aleatorio realizado");
+    }
+
+    function regenerateAllTokens() {
+      const idMap = {};
+      state.participants.forEach(p => {
+        idMap[p.id] = generateToken(8);
+      });
+      state.participants.forEach(p => {
+        p.id = idMap[p.id];
+        p.targetId = p.targetId ? (idMap[p.targetId] || "") : "";
+      });
+      saveState();
+      render();
+      showToast("Nuevos enlaces secretos generados");
+    }
+
+    function changeAdminPin() {
+      const newPin = document.getElementById("newAdminPin").value.trim();
+      if (!newPin) return;
+      state.adminPin = newPin;
+      saveState();
+      showToast("PIN de Admin actualizado");
+    }
+
+    function copyInvite(index) {
+      const p = state.participants[index];
+      const link = `${getBaseUrl()}?id=${p.id}`;
+      const text = `🎁 ¡Hola ${p.name}! Aquí tienes tu enlace secreto para descubrir a quién le regalas en el Amigo Invisible (no lo compartas con nadie):\n${link}`;
+      navigator.clipboard.writeText(text).then(() => showToast(`Enlace de ${p.name} copiado`));
+    }
+
+    function copyAllInvites() {
+      const base = getBaseUrl();
+      const all = state.participants
+        .map(p => `• ${p.name}: ${base}?id=${p.id}`)
+        .join("\n");
+      navigator.clipboard.writeText(all).then(() => showToast("Todos los enlaces copiados"));
+    }
+
+    function downloadConfiguredHtml() {
+      const currentHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const serialized = JSON.stringify(state, null, 2);
+      const updatedHtml = currentHtml.replace(
+        /const INITIAL_STATE = \{[\s\S]*?\n    \};/,
+        `const INITIAL_STATE = ${serialized};`
+      );
+      const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "amigo-invisible.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Archivo amigo-invisible.html descargado");
+    }
+
+    // =========================================================================
+    // RENDERIZADO
+    // =========================================================================
+    function render() {
+      const app = document.getElementById("app");
+      const headerActions = document.getElementById("headerActions");
+
+      if (viewMode === "admin-panel") {
+        headerActions.innerHTML = `<button class="btn btn-sm" onclick="lockAdmin()">Salir de Admin</button>`;
+      } else {
+        headerActions.innerHTML = `<button class="btn btn-sm" onclick="openAdmin()">🔒 Modo Admin</button>`;
+      }
+
+      // 1. Vista Tarjeta Individual (?id=...)
+      if (viewMode === "card") {
+        const person = state.participants.find(p => p.id === activeParticipantId);
+        if (!person) {
+          app.innerHTML = `
+            <div class="panel" style="text-align:center; max-width:420px;">
+              <h2>Enlace no válido</h2>
+              <p style="margin-top:8px;">Este identificador no corresponde a ningún participante. Pide tu enlace correcto al organizador.</p>
+              <div style="margin-top:20px;">
+                <button class="btn" onclick="goHome()">Volver al inicio</button>
+              </div>
+            </div>`;
+          return;
+        }
+
+        const target = state.participants.find(p => p.id === person.targetId);
+        const targetName = target ? target.name : "Sin asignar aún";
+
+        if (!isFlipped) {
+          app.innerHTML = `
+            <div id="revealCard" class="card-wrapper">
+              <span class="badge">Tarjeta privada</span>
+              <div>
+                <div class="icon-circle" style="margin: 0 auto 16px;">🎁</div>
+                <div class="participant-name">${escapeHtml(person.name)}</div>
+                <p class="hint">Asegúrate de que nadie esté mirando tu pantalla antes de girar la tarjeta.</p>
+              </div>
+              <button class="btn btn-primary" style="width:100%; justify-content:center; padding:14px;" onclick="toggleCardFlip()">
+                Girar tarjeta y descubrir
+              </button>
+            </div>`;
+        } else {
+          app.innerHTML = `
+            <div id="revealCard" class="card-wrapper">
+              <span class="badge badge-revealed">🎉 Tu amigo invisible</span>
+              <div>
+                <p class="hint" style="margin-bottom:4px;">${escapeHtml(person.name)}, te ha tocado regalar a:</p>
+                <div class="target-name">${escapeHtml(targetName)}</div>
+                <p class="hint">Guarda el secreto hasta el día del intercambio.</p>
+              </div>
+              <button class="btn" style="width:100%; justify-content:center; padding:12px;" onclick="toggleCardFlip()">
+                Ocultar tarjeta
+              </button>
+            </div>`;
+        }
+        return;
+      }
+
+      // 2. Vista Pantalla PIN Admin
+      if (viewMode === "admin-pin") {
+        app.innerHTML = `
+          <div class="panel pin-box">
+            <h2>Acceso Organizador</h2>
+            <p>Introduce el PIN maestro</p>
+            <form onsubmit="checkAdminPin(event)">
+              <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autofocus />
+              <div id="pinError" class="error-msg"></div>
+              <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" class="btn" onclick="goHome()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+              </div>
+            </form>
+          </div>`;
+        setTimeout(() => {
+          const inp = document.getElementById("adminPinInput");
+          if (inp) inp.focus();
+        }, 30);
+        return;
+      }
+
+      // 3. Vista Panel de Administración
+      if (viewMode === "admin-panel") {
+        const rows = state.participants.map((p, i) => {
+          const options = state.participants
+            .filter(candidate => candidate.id !== p.id)
+            .map(candidate => `<option value="${candidate.id}" ${candidate.id === p.targetId ? "selected" : ""}>${escapeHtml(candidate.name)}</option>`)
+            .join("");
+
+          const targetCell = showTargets
+            ? `<td>
+                <select onchange="updateTarget(${i}, this.value)">
+                  <option value="">-- Elegir --</option>
+                  ${options}
+                </select>
+              </td>`
+            : "";
+
+          return `
+            <tr>
+              <td><input type="text" value="${escapeHtml(p.name)}" onchange="updateName(${i}, this.value)" /></td>
+              ${targetCell}
+              <td><code class="token">?id=${p.id}</code></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-sm btn-success" onclick="copyInvite(${i})" title="Copiar invitación">Copiar link</button>
+                <button class="btn btn-sm" onclick="openParticipant('${p.id}')" title="Ver tarjeta">Ver</button>
+                <button class="btn btn-sm" onclick="removeParticipant(${i})" title="Eliminar">✕</button>
+              </td>
+            </tr>`;
+        }).join("");
+
+        app.innerHTML = `
+          <div class="panel">
+            <h2>Panel del Organizador</h2>
+            <p>Configura los participantes, realiza el sorteo o asigna manualmente y descarga el HTML definitivo para subirlo a tu hosting.</p>
+
+            <div class="toolbar">
+              <button class="btn btn-primary btn-sm" onclick="addParticipant()">+ Añadir persona</button>
+              <button class="btn btn-sm" onclick="runRandomDraw()">🎲 Sorteo aleatorio</button>
+              <button class="btn btn-sm" onclick="toggleShowTargets()">${showTargets ? "🙈 Ocultar asignaciones" : "👁️ Mostrar asignaciones"}</button>
+              <button class="btn btn-sm" onclick="regenerateAllTokens()">🔄 Regenerar IDs</button>
+              <button class="btn btn-sm btn-success" onclick="copyAllInvites()">📋 Copiar todos los links</button>
+              <button class="btn btn-sm" onclick="downloadConfiguredHtml()">⬇️ Descargar HTML listo</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Quién regala</th>
+                    ${showTargets ? "<th>Regala a</th>" : ""}
+                    <th>Token secreto</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+
+            <div class="admin-section" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong>PIN de Admin</strong>
+                <p style="font-size:0.82rem;">Cambia el PIN maestro antes de publicar la web.</p>
+              </div>
+              <div style="display:flex; gap:8px; max-width:220px;">
+                <input id="newAdminPin" type="text" value="${escapeHtml(state.adminPin)}" />
+                <button class="btn btn-sm" onclick="changeAdminPin()">Guardar</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // 4. Vista Raíz (sin ?id=)
+      const buttons = state.participants.map(p => `
+        <button class="btn" style="justify-content:center;" onclick="openParticipant('${p.id}')">
+          🎟️ ${escapeHtml(p.name)}
+        </button>
+      `).join("");
+
+      app.innerHTML = `
+        <div class="panel" style="max-width:500px; text-align:center;">
+          <h1>🎁 Sorteo del Amigo Invisible</h1>
+          <p style="margin-top:8px;">
+            Cada participante debe abrir su enlace personal con token único (<code>?id=xxxxxxxx</code>) para ver exclusivamente su tarjeta.
+          </p>
+          <div class="admin-section">
+            <p style="font-size:0.85rem; margin-bottom:10px;">Vista rápida de tarjetas configuradas:</p>
+            <div class="demo-links">${buttons}</div>
+          </div>
+        </div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
